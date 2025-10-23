@@ -3,7 +3,10 @@ import type {
   AxiosRequestConfig,
   AxiosInstance,
   AxiosResponse,
+  InternalAxiosRequestConfig,
 } from 'axios';
+import type { Response } from './types';
+import { ElMessage } from 'element-plus';
 
 import type {
   RequestInterceptors,
@@ -28,19 +31,21 @@ class Request {
     // 数据初始化
     this.cancelRequestSourceList = [];
     this.requestUrlList = [];
-
     // 类请求拦截
     this.instance.interceptors.request.use(
-      (res: AxiosRequestConfig) => {
-        console.log('全局请求拦截器');
+      (res: InternalAxiosRequestConfig) => {
+        // console.log('全局请求拦截器');
         return res;
       }
     );
-
     // 实例请求拦截
     this.instance.interceptors.request.use(
-      this.interceptorsObj?.requestInterceptors,
-      this.interceptorsObj?.requestInterceptorsCatch
+      this.interceptorsObj?.requestInterceptors as
+        | ((
+            value: InternalAxiosRequestConfig
+          ) => InternalAxiosRequestConfig | Promise<InternalAxiosRequestConfig>)
+        | undefined,
+      this.interceptorsObj?.requestInterceptorsCatch as any
     );
 
     // 实例响应拦截
@@ -51,7 +56,7 @@ class Request {
 
     // 类响应拦截
     this.instance.interceptors.response.use((res: AxiosResponse) => {
-      console.log('全局响应拦截器');
+      // console.log('全局响应拦截器');
       return res.data;
     });
   }
@@ -111,7 +116,7 @@ class Request {
     }
   }
 
-  public request<T>(config: RequestConfig): Promise<T> {
+  public request<T>(config: RequestConfig): Promise<Response<T>> {
     return new Promise((resolve, reject) => {
       // 如果我们为单个请求设置拦截器，这里使用单个请求的拦截器
       if (config.interceptors?.requestInterceptors) {
@@ -129,14 +134,19 @@ class Request {
         });
       }
       this.instance
-        .request<any, T>(config)
+        .request<any, Response<T>>(config)
         .then((res) => {
           // 如果我们为单个响应设置拦截器，这里使用单个响应的拦截器
           if (config.interceptors?.responseInterceptors) {
-            res = config.interceptors.responseInterceptors<T>(res);
+            res = config.interceptors.responseInterceptors<Response<T>>(res);
           }
-
-          resolve(res);
+          console.log(res);
+          if (res.code === 200) {
+            resolve(res);
+          } else {
+            ElMessage.error(res.msg);
+            reject(res);
+          }
         })
         .catch((err: any) => {
           reject(err);

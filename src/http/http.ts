@@ -1,9 +1,4 @@
 import Request from './request';
-
-interface HTTPRequestConfig {
-  (url: string, data?: any, contentType?: string): any;
-}
-
 const AJ = 'application/json';
 const AXC = 'application/x-www-form-urlencoded;charset=UTF-8';
 
@@ -12,31 +7,39 @@ export const request = new Request({
   interceptors: {
     // 请求拦截器
     requestInterceptors: (config) => {
-      console.log('实例请求拦截器');
+      // console.log('实例请求拦截器');
       return config;
     },
     // 响应拦截器
     responseInterceptors: (result) => {
-      console.log('实例响应拦截器');
+      // console.log('实例响应拦截器');
       return result;
     },
   },
 });
 
-export const $post: HTTPRequestConfig = (url, data, contentType) => {
+export function $post<T>(
+  url: string,
+  data: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AJ;
-  return request.request({
+  return request.request<T>({
     method: 'post',
     url,
     data,
     headers: { 'Content-Type': ct },
   });
-};
+}
 
-export const $get: HTTPRequestConfig = function (url, data, contentType) {
+export function $get<T>(
+  url: string,
+  data?: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AXC;
   data = data || {};
-  return request.request({
+  return request.request<T>({
     method: 'get',
     url,
     params: data,
@@ -44,12 +47,16 @@ export const $get: HTTPRequestConfig = function (url, data, contentType) {
       'Content-Type': ct,
     },
   });
-};
+}
 
-export const $delete: HTTPRequestConfig = (url, data, contentType) => {
+export function $delete<T>(
+  url: string,
+  data?: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AXC;
   data = data || {};
-  return request.request({
+  return request.request<T>({
     method: 'delete',
     url,
     params: data,
@@ -57,23 +64,31 @@ export const $delete: HTTPRequestConfig = (url, data, contentType) => {
       'Content-Type': ct,
     },
   });
-};
+}
 
-export const $put: HTTPRequestConfig = (url, data, contentType) => {
+export function $put<T>(
+  url: string,
+  data: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AJ;
   data = data || {};
-  return request.request({
+  return request.request<T>({
     method: 'put',
     url,
     data,
     headers: { 'Content-Type': ct },
   });
-};
+}
 
-export const $getBlob: HTTPRequestConfig = (url, data, contentType) => {
+export function $getBlob<T>(
+  url: string,
+  data?: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AXC;
   data = data || {};
-  return request.request({
+  return request.request<T>({
     method: 'get',
     url,
     params: data,
@@ -82,26 +97,34 @@ export const $getBlob: HTTPRequestConfig = (url, data, contentType) => {
       'Content-Type': ct,
     },
   });
-};
+}
 
-export const $postBlob: HTTPRequestConfig = (url, data, contentType) => {
+export function $postBlob<T>(
+  url: string,
+  data: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AJ;
-  return request.request({
+  return request.request<T>({
     method: 'post',
     url,
     data,
     responseType: 'blob',
     headers: { 'Content-Type': ct },
   });
-};
+}
 
-export const $postArraybuffer: HTTPRequestConfig = (url, data, contentType) => {
+export function $postArraybuffer<T>(
+  url: string,
+  data: Record<string, any>,
+  contentType?: string
+) {
   const ct = contentType || AJ;
-  return request.request({
+  return request.request<T>({
     method: 'post',
     url,
     data,
     responseType: 'arraybuffer',
     headers: { 'Content-Type': ct },
   });
-};
+}
