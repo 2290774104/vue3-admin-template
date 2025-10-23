@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { login as apiLogin, logout as apiLogout, getInfo as apiGetInfo } from '@/api/user';
+import { httpGetLogin, httpGetInfo, httpGetLogout } from '@/api/user';
 import { getToken, setToken, removeToken } from '@/utils/auth';
 import router, { resetRouter } from '@/router';
 import tagsViewStore from './tagsView';
@@ -7,7 +7,7 @@ import permissionStore from './permission';
 
 export interface IUserState {
   token: string;
-  userId: string,
+  userId: string;
   name: string;
   avatar: string;
   introduction: string;
@@ -16,76 +16,81 @@ export interface IUserState {
 
 export default defineStore({
   id: 'user',
-  state: ():IUserState => ({
+  state: (): IUserState => ({
     token: getToken(),
     userId: '',
     name: '',
     avatar: '',
     introduction: '',
-    roles: []
+    roles: [],
   }),
   getters: {},
   actions: {
     // user login
-    login(userInfo):Promise<void> {
-      const { username, password } = userInfo;
+    login(userInfo): Promise<void> {
       return new Promise((resolve, reject) => {
-        apiLogin({ username: username.trim(), password: password }).then(response => {
-          const { data } = response;
-          this.token = data.token;
-          setToken(data.token);
-          resolve();
-        }).catch(error => {
-          reject(error);
-        });
+        httpGetLogin()
+          .then((response) => {
+            const { data } = response;
+            this.token = data.token;
+            setToken(data.token);
+            resolve();
+          })
+          .catch((error) => {
+            reject(error);
+          });
       });
     },
 
     // get user info
     getInfo() {
       return new Promise((resolve, reject) => {
-        apiGetInfo(this.token).then(response => {
-          const { data } = response;
+        httpGetInfo()
+          .then((response) => {
+            const { data } = response;
 
-          if (!data) {
-            reject('Verification failed, please Login again.');
-          }
+            if (!data) {
+              reject('Verification failed, please Login again.');
+            }
 
-          const { roles, name, avatar, introduction } = data;
+            const { roles, name, avatar, introduction } = data;
 
-          // roles must be a non-empty array
-          if (!roles || roles.length <= 0) {
-            reject('getInfo: roles must be a non-null array!');
-          }
+            // roles must be a non-empty array
+            if (!roles || roles.length <= 0) {
+              reject('getInfo: roles must be a non-null array!');
+            }
 
-          this.roles = roles;
-          this.name = name;
-          this.avatar = avatar;
-          this.introduction = introduction;
-          resolve(data);
-        }).catch(error => {
-          reject(error);
-        });
+            this.roles = roles;
+            this.name = name;
+            this.avatar = avatar;
+            this.introduction = introduction;
+            resolve(data);
+          })
+          .catch((error) => {
+            reject(error);
+          });
       });
     },
 
     // user logout
-    logout():Promise<void> {
+    logout(): Promise<void> {
       return new Promise((resolve, reject) => {
-        apiLogout(this.token).then(() => {
-          this.token = '';
-          this.roles = [];
-          removeToken();
-          resetRouter();
+        httpGetLogout()
+          .then(() => {
+            this.token = '';
+            this.roles = [];
+            removeToken();
+            resetRouter();
 
-          // reset visited views and cached views
-          // to fixed https://github.com/PanJiaChen/vue-element-admin/issues/2485
-          tagsViewStore().delAllViews();
+            // reset visited views and cached views
+            // to fixed https://github.com/PanJiaChen/vue-element-admin/issues/2485
+            tagsViewStore().delAllViews();
 
-          resolve();
-        }).catch(error => {
-          reject(error);
-        });
+            resolve();
+          })
+          .catch((error) => {
+            reject(error);
+          });
       });
     },
 
@@ -104,7 +109,7 @@ export default defineStore({
       setToken(token);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const infoRes = await this.getInfo() as any;
+      const infoRes = (await this.getInfo()) as any;
       let roles = [];
       if (infoRes.roles) {
         roles = infoRes.roles;
@@ -116,12 +121,12 @@ export default defineStore({
       const accessRoutes = await permissionStore().generateRoutes(roles);
       // dynamically add accessible routes
       // router.addRoutes(accessRoutes);
-      accessRoutes.forEach(item => {
+      accessRoutes.forEach((item) => {
         router.addRoute(item);
       });
 
       // reset visited views and cached views
       tagsViewStore().delAllViews();
-    }
-  }
+    },
+  },
 });

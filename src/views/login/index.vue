@@ -155,11 +155,11 @@ const handleLogin = () => {
   loginFormRef.value?.validate((valid) => {
     if (valid) {
       loading.value = true;
-      router.push({
-        path: redirect.value || '/',
-        query: otherQuery.value,
-      });
-      return;
+      // router.push({
+      //   path: redirect.value || '/',
+      //   query: otherQuery.value,
+      // });
+      // return;
       store
         .user()
         .login(loginForm)
