@@ -6,7 +6,6 @@ import type {
   InternalAxiosRequestConfig,
 } from 'axios';
 import type { Response } from './types';
-import { ElMessage } from 'element-plus';
 
 import type {
   RequestInterceptors,

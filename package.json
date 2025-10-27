@@ -28,7 +28,7 @@
     "sortablejs": "^1.15.6",
     "vue": "^3.5.18",
     "vue-router": "^4.5.1",
-    "vue3-xiaowei-components": "^0.0.1",
+    "vue3-xiaowei-components": "^0.0.2",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
