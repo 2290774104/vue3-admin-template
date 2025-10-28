@@ -8,9 +8,9 @@ import vue from '@vitejs/plugin-vue';
 import Inspect from 'vite-plugin-inspect';
 
 // element plus 样式自动按需导入
-import AutoImport from 'unplugin-auto-import/vite';
-import Components from 'unplugin-vue-components/vite';
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers';
+// import AutoImport from 'unplugin-auto-import/vite';
+// import Components from 'unplugin-vue-components/vite';
+// import { ElementPlusResolver } from 'unplugin-vue-components/resolvers';
 
 import svgSpritePlugin from '@pivanov/vite-plugin-svg-sprite';
 // import svgSprites from 'rollup-plugin-svg-sprites';
@@ -52,12 +52,12 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       vue(),
       Inspect(),
-      AutoImport({
-        resolvers: [ElementPlusResolver()],
-      }),
-      Components({
-        resolvers: [ElementPlusResolver()],
-      }),
+      // AutoImport({
+      //   resolvers: [ElementPlusResolver()],
+      // }),
+      // Components({
+      //   resolvers: [ElementPlusResolver()],
+      // }),
       svgSpritePlugin({
         iconDirs: [path.resolve(process.cwd(), 'src/icons/svg')],
 
@@ -70,13 +70,10 @@ export default defineConfig(({ command, mode }) => {
       host: 'localhost',
       port: 8001,
       proxy: {
-        '/api-test': {
-          target: 'https://api.midfar.com/dspt_test/api',
+        '/oms-api/': {
+          target: 'https://apphtml.jxsmk.com/oms-api',
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api-test/, ''),
-          headers: {
-            Cookie: env.VITE_COOKIE,
-          },
+          rewrite: (path) => path.replace(/^\/oms-api/, ''),
         },
       },
     },
